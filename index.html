@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เกมสุ่มนับดาวหรรษา</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Kanit:wght@400;700&display=swap');
+
+        body {
+            font-family: 'Kanit', sans-serif;
+            background-color: #f0f8ff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 10px;
+        }
+
+        .container {
+            text-align: center;
+            background-color: white;
+            padding: 30px;
+            border-radius: 40px;
+            box-shadow: 0 12px 0 #dbe4ef;
+            border: 8px solid #cce0ff;
+            width: 400px;
+            max-width: 95%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1 { 
+            color: #ff9f43;
+            font-size: 28px; 
+            margin: 0 0 15px 0;
+        }
+
+        #image-display {
+            min-height: 130px;
+            width: 100%;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 10px;
+            padding: 15px;
+            border-radius: 20px;
+            background-color: #fafafa;
+        }
+
+        .star-icon {
+            font-size: 42px;
+            filter: drop-shadow(2px 2px 0px rgba(0,0,0,0.1));
+            animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+            transform: scale(0);
+            opacity: 0;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0) rotate(-45deg); opacity: 0; }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+
+        #number-display {
+            font-size: 140px;
+            font-weight: bold;
+            color: #bdc3c7;
+            height: 160px;
+            line-height: 160px;
+            margin: 0 0 20px 0;
+            text-shadow: 4px 4px 0px #fff;
+            transition: color 0.3s ease;
+        }
+
+        .btn-group {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .main-btn {
+            background-color: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 18px;
+            font-size: 24px;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 8px 0 #ee5253;
+            transition: transform 0.1s;
+            width: 100%;
+        }
+
+        .main-btn:active { transform: translateY(4px); box-shadow: 0 4px 0 #ee5253; }
+        .main-btn:disabled { background-color: #e0e0e0; color: #aaa; box-shadow: none; cursor: default; }
+
+        .voice-section {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.5s ease;
+            pointer-events: none;
+        }
+
+        .voice-section.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+
+        .voice-btn {
+            background-color: #48dbfb;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 18px;
+            box-shadow: 0 4px 0 #0abde3;
+            font-family: 'Kanit', sans-serif;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .voice-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #0abde3; }
+        
+        .rolling { animation: rubberBand 0.8s infinite; }
+        @keyframes rubberBand {
+            0% { transform: scale3d(1, 1, 1); }
+            30% { transform: scale3d(1.25, 0.75, 1); }
+            40% { transform: scale3d(0.75, 1.25, 1); }
+            50% { transform: scale3d(1.15, 0.85, 1); }
+            65% { transform: scale3d(0.95, 1.05, 1); }
+            75% { transform: scale3d(1.05, 0.95, 1); }
+            100% { transform: scale3d(1, 1, 1); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>✨ มีดาวกี่ดวงนะ? ✨</h1>
+    
+    <div id="image-display"></div>
+    <div id="number-display">?</div>
+    
+    <div class="btn-group">
+        <button class="main-btn" id="random-btn" onclick="startRandom()">กดปุ่มเริ่มเล่น!</button>
+        
+        <div class="voice-section" id="voice-section">
+            <button class="voice-btn" onclick="speak('th')"><i class="fas fa-volume-up"></i> ภาษาไทย</button>
+            <button class="voice-btn" onclick="speak('en')"><i class="fas fa-volume-up"></i> English</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentNumber = 0;
+    
+    const colors = ['#FF6B6B', '#FF9F43', '#FECA57', '#1DD1A1', '#48DBFB', '#54A0FF', '#5f27cd', '#ff9ff3', '#00d2d3', '#8395a7'];
+    
+    const thWords = ["ศูนย์", "หนึ่ง", "สอง", "สาม", "สี่", "ห้า", "หก", "เจ็ด", "แปด", "เก้า", "สิบ"];
+    const enWords = ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
+
+    function startRandom() {
+        const display = document.getElementById('number-display');
+        const btn = document.getElementById('random-btn');
+        const voiceSection = document.getElementById('voice-section');
+        const imageDisplay = document.getElementById('image-display');
+        
+        btn.disabled = true;
+        btn.innerText = "กำลังสุ่ม...";
+        voiceSection.classList.remove('show');
+        imageDisplay.innerHTML = ''; 
+        display.classList.add('rolling');
+        
+        window.speechSynthesis.cancel(); 
+
+        let duration = 2000;
+        let startTime = Date.now();
+
+        let interval = setInterval(() => {
+            let tempNum = Math.floor(Math.random() * 10) + 1;
+            display.innerText = tempNum;
+            display.style.color = "#eee"; 
+
+            if (Date.now() - startTime > duration) {
+                clearInterval(interval);
+                finalizeResult();
+            }
+        }, 100);
+
+        function finalizeResult() {
+            currentNumber = Math.floor(Math.random() * 10) + 1;
+            const finalColor = colors[currentNumber - 1]; 
+
+            display.innerText = currentNumber;
+            display.style.color = finalColor; 
+            display.classList.remove('rolling');
+            
+            btn.disabled = false;
+            btn.innerText = "เล่นอีกครั้ง";
+            voiceSection.classList.add('show');
+            
+            displayImages(currentNumber, finalColor);
+        }
+    }
+
+    function displayImages(num, colorCode) {
+        const imageDisplay = document.getElementById('image-display');
+        imageDisplay.innerHTML = ''; 
+        
+        for (let i = 0; i < num; i++) {
+            const star = document.createElement('i');
+            star.classList.add('fas', 'fa-star', 'star-icon');
+            star.style.color = colorCode; 
+            star.style.animationDelay = `${i * 0.2}s`; 
+            imageDisplay.appendChild(star);
+        }
+    }
+
+    function speak(lang) {
+        if (currentNumber === 0) return;
+        
+        const msg = new SpeechSynthesisUtterance();
+        
+        msg.rate = 0.6; // เสียงอ่านช้าลงเพื่อเด็ก
+        msg.pitch = 1.1; // เสียงสูงสดใส
+        msg.volume = 1.0; 
+
+        if (lang === 'th') {
+            msg.lang = 'th-TH';
+            msg.text = "เลข... " + thWords[currentNumber] + "...... " + thWords[currentNumber]; 
+        } else {
+            msg.lang = 'en-US';
+            // ปรับแก้ตามที่ขอ: ตัด "The number is" ออก เหลือแค่ "Number..."
+            msg.text = "Number... " + enWords[currentNumber] + "...... " + enWords[currentNumber];
+        }
+        
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.speak(msg);
+    }
+</script>
+
+</body>
+</html>
